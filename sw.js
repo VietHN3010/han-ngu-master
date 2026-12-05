@@ -1,9 +1,9 @@
 /**
  * Hán Ngữ Master - Service Worker for PWA Offline Caching
- * Version: v13-f102dbb9 (Network-First with offline fallback)
+ * Version: v13-27b54a6e (Network-First with offline fallback)
  */
 
-const CACHE_NAME = 'han-ngu-master-v13-f102dbb9';
+const CACHE_NAME = 'han-ngu-master-v13-27b54a6e';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

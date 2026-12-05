@@ -52,6 +52,8 @@ const SRC_FILES = [
   'src/tones.js',
   'src/guide.js',
   'src/consolidate.js',
+  'src/mocktest.js',
+  'src/speak.js',
   'src/app.js'
 ];
 

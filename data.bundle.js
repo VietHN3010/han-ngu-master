@@ -3099,16 +3099,6 @@ window.CHINESE_DATA = {
           "pos": "Danh từ",
           "hanviet": "sâm",
           "meaning": "rừng rậm (ba cây mộc)"
-        },
-        {
-          "id": "w_12_25",
-          "hsk": 1,
-          "lesson": 12,
-          "hanzi": "累",
-          "pinyin": "lèi",
-          "pos": "Tính từ",
-          "hanviet": "luy",
-          "meaning": "mệt mỏi"
         }
       ],
       "dialogue": [
@@ -4910,16 +4900,6 @@ window.CHINESE_DATA = {
           "pinyin": "cānguān",
           "pos": "Động từ",
           "hanviet": "tham quan",
-          "meaning": "tham quan"
-        },
-        {
-          "id": "w_18_15",
-          "hsk": 2,
-          "lesson": 18,
-          "hanzi": "参观",
-          "pinyin": "cānguān",
-          "pos": "Động từ",
-          "hanviet": "tham quan",
           "meaning": "tham quan",
           "example": "明天有一个外贸代表团去天安门参观。"
         },
@@ -5030,16 +5010,6 @@ window.CHINESE_DATA = {
         },
         {
           "id": "w_18_26",
-          "hsk": 2,
-          "lesson": 18,
-          "hanzi": "问题",
-          "pinyin": "wèntí",
-          "pos": "Danh từ",
-          "hanviet": "vấn đề",
-          "meaning": "vấn đề, câu hỏi"
-        },
-        {
-          "id": "w_18_27",
           "hsk": 2,
           "lesson": 18,
           "hanzi": "问题",
@@ -5518,30 +5488,10 @@ window.CHINESE_DATA = {
           "pinyin": "guò",
           "pos": "Động từ",
           "hanviet": "quá",
-          "meaning": "qua, đón"
-        },
-        {
-          "id": "w_20_14",
-          "hsk": 2,
-          "lesson": 20,
-          "hanzi": "过",
-          "pinyin": "guò",
-          "pos": "Động từ",
-          "hanviet": "quá",
-          "meaning": "qua, đón",
-          "example": "你去过北京吗？"
-        },
-        {
-          "id": "w_20_15",
-          "hsk": 2,
-          "lesson": 20,
-          "hanzi": "过",
-          "pinyin": "guò",
-          "pos": "Động từ",
-          "hanviet": "quá",
           "meaning": "qua, đón",
           "example": "今年的生日你想怎么过呢？"
         },
+
         {
           "id": "w_20_16",
           "hsk": 2,
@@ -5908,16 +5858,6 @@ window.CHINESE_DATA = {
           "example": "我觉得我的中文有点差。"
         },
         {
-          "id": "w_21_7",
-          "hsk": 2,
-          "lesson": 21,
-          "hanzi": "差",
-          "pinyin": "chà",
-          "pos": "Động từ/ Tính từ",
-          "hanviet": "sai",
-          "meaning": "kém, thiếu"
-        },
-        {
           "id": "w_21_8",
           "hsk": 2,
           "lesson": 21,
@@ -6152,16 +6092,6 @@ window.CHINESE_DATA = {
           "pinyin": "ràng",
           "pos": "Động từ",
           "hanviet": "nhượng",
-          "meaning": "nhường, cho phép"
-        },
-        {
-          "id": "w_22_3",
-          "hsk": 2,
-          "lesson": 22,
-          "hanzi": "让",
-          "pinyin": "ràng",
-          "pos": "Động từ",
-          "hanviet": "nhượng",
           "meaning": "nhường, cho phép",
           "example": "你是哥哥，你要让妹妹吧！"
         },
@@ -6178,16 +6108,6 @@ window.CHINESE_DATA = {
         },
         {
           "id": "w_22_5",
-          "hsk": 2,
-          "lesson": 22,
-          "hanzi": "谈",
-          "pinyin": "tán",
-          "pos": "Động từ",
-          "hanviet": "đàm",
-          "meaning": "nói, đàm thoại, trao đổi"
-        },
-        {
-          "id": "w_22_6",
           "hsk": 2,
           "lesson": 22,
           "hanzi": "谈",
@@ -7035,16 +6955,6 @@ window.CHINESE_DATA = {
           "pinyin": "yìsi",
           "pos": "Danh từ",
           "hanviet": "Ý tư",
-          "meaning": "Ý nghĩa, ý"
-        },
-        {
-          "id": "w_24_13",
-          "hsk": 2,
-          "lesson": 24,
-          "hanzi": "意思",
-          "pinyin": "yìsi",
-          "pos": "Danh từ",
-          "hanviet": "Ý tư",
           "meaning": "Ý nghĩa, ý",
           "example": "我觉得这个电影很有意思。"
         },
@@ -7378,16 +7288,6 @@ window.CHINESE_DATA = {
           "meaning": "chăm chỉ, nghiêm túc"
         },
         {
-          "id": "w_25_17",
-          "hsk": 2,
-          "lesson": 25,
-          "hanzi": "认真",
-          "pinyin": "rènzhēn",
-          "pos": "Tính từ",
-          "hanviet": "nhận chân",
-          "meaning": "chăm chỉ, nghiêm túc"
-        },
-        {
           "id": "w_25_18",
           "hsk": 2,
           "lesson": 25,
@@ -7588,7 +7488,7 @@ window.CHINESE_DATA = {
           "hanzi": "喂",
           "pinyin": "wèi",
           "pos": "Thán từ",
-          "hanviet": "úy , ổi",
+          "hanviet": "úy, ổi",
           "meaning": "alo (nghe điện thoại), này"
         },
         {
@@ -7609,17 +7509,7 @@ window.CHINESE_DATA = {
           "pinyin": "xiǎng",
           "pos": "Động từ",
           "hanviet": "hưởng",
-          "meaning": "reo, kêu, vang lên (chuông)"
-        },
-        {
-          "id": "w_26_4",
-          "hsk": 2,
-          "lesson": 26,
-          "hanzi": "喂",
-          "pinyin": "wèi",
-          "pos": "Thán từ",
-          "hanviet": "úy, ổi",
-          "meaning": "alo"
+          "meaning": "reo, kêu, vang lên (chuông, điện thoại)"
         },
         {
           "id": "w_26_5",
@@ -7739,16 +7629,6 @@ window.CHINESE_DATA = {
           "hanviet": "hựu",
           "meaning": "lại",
           "example": "我又忘带雨伞了。"
-        },
-        {
-          "id": "w_26_16",
-          "hsk": 2,
-          "lesson": 26,
-          "hanzi": "响",
-          "pinyin": "xiǎng",
-          "pos": "Động từ",
-          "hanviet": "hưởng",
-          "meaning": "kêu, rung chuông ( điện thoại )"
         },
         {
           "id": "w_26_17",

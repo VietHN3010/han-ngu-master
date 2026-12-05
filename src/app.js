@@ -9,10 +9,10 @@ const App = {
   TAB_GROUP: {
     home: 'learn', lessons: 'learn',
     review: 'review', flashcard: 'review', quiz: 'review', grammar: 'review', writer: 'review', match: 'review',
-    tones: 'review', consolidate: 'review', guide: 'learn',
+    tones: 'review', consolidate: 'review', mocktest: 'review', speak: 'review', guide: 'learn',
     dict: 'dict', me: 'me'
   },
-  VALID_VIEWS: ['home', 'lessons', 'review', 'flashcard', 'quiz', 'grammar', 'writer', 'match', 'tones', 'consolidate', 'guide', 'dict', 'me'],
+  VALID_VIEWS: ['home', 'lessons', 'review', 'flashcard', 'quiz', 'grammar', 'writer', 'match', 'tones', 'consolidate', 'mocktest', 'speak', 'guide', 'dict', 'me'],
   STEP_NAMES: ['Từ vựng', 'Bài khóa', 'Ngữ pháp', 'Luyện tập'],
 
   async init() {
@@ -197,6 +197,11 @@ const App = {
       if (FlashcardController.refreshDue) FlashcardController.refreshDue();
     } else if (tabId === 'consolidate') {
       if (typeof Consolidate !== 'undefined' && !Consolidate.session) { Consolidate.showHub(); Consolidate.render(); }
+    } else if (tabId === 'mocktest') {
+      if (typeof MockTest !== 'undefined' && !(MockTest.test && !MockTest.test.done)) MockTest.renderHub();
+    } else if (tabId === 'speak') {
+      const sp = document.getElementById('speak-session');
+      if (typeof Speak !== 'undefined' && (!sp || sp.hidden)) Speak.renderHub();
     } else if (tabId === 'guide') {
       if (typeof Guide !== 'undefined') Guide.render();
     } else if (tabId === 'tones') {

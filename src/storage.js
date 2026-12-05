@@ -26,7 +26,7 @@ function getSupabase() {
 const PROGRESS_FIELDS = [
   'completedLessons', 'lastActiveLesson', 'bookmarks', 'wordProgress',
   'customWords', 'streak', 'lastActiveDate', 'quizHighScores', 'updatedAt',
-  'xp', 'dailyGoals', 'lessonSteps', 'reviewScope', 'consolidation'
+  'xp', 'dailyGoals', 'lessonSteps', 'reviewScope', 'consolidation', 'mockTests'
 ];
 
 function emptyProgress() {
@@ -44,6 +44,7 @@ function emptyProgress() {
     lessonSteps: {},
     reviewScope: null,
     consolidation: null,
+    mockTests: [],
     updatedAt: 0
   };
 }
@@ -287,6 +288,7 @@ const StorageManager = {
     if ((g.lastActiveLesson || 1) > (user.lastActiveLesson || 1)) user.lastActiveLesson = g.lastActiveLesson;
     user.dailyGoals = { ...(g.dailyGoals || {}), ...(user.dailyGoals || {}) };
     if (!user.consolidation && g.consolidation) user.consolidation = g.consolidation;
+    user.mockTests = [...(user.mockTests || []), ...(g.mockTests || [])].sort((a, b) => (a.date || 0) - (b.date || 0)).slice(-20);
     delete users[this.GUEST_KEY];
     this.saveAllUsers(users);
     this.saveCurrentUser(user);
@@ -796,10 +798,11 @@ const StorageManager = {
     // Check if goal just completed
     const targets = { vocab: 10, writing: 3, quiz: 1, speech: 2 };
     const target = targets[type] || 1;
+    // Save first: addXP re-reads the user, so an unsaved count would be lost and the
+    // goal would "complete" again on every later action (+25 XP each time).
+    this.saveCurrentUser(user);
     if (oldVal < target && user.dailyGoals[today][type] >= target) {
       this.addXP(25, 'Hoàn thành mục tiêu ngày');
-    } else {
-      this.saveCurrentUser(user);
     }
   },
 

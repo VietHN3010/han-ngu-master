@@ -3093,7 +3093,7 @@ const GRAMMAR_DATA = [
     ],
     "grammarNote": "Quy tắc khi mang tân ngữ: V + O + V + 得 + Cụm miêu tả.",
     "distractors": [
-      "得"
+      "地"
     ],
     "wrongVi": [
       "Tiếng Hán của cô ấy rất chuẩn.",

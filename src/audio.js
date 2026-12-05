@@ -281,6 +281,86 @@ const AudioEngine = {
   _recognition: null,
   isListening: false,
 
+  /** True when the browser can turn speech into text (Chrome, Edge, Safari 14.1+). */
+  speechSupported() {
+    return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  },
+
+  /**
+   * Character-level pronunciation score: longest common subsequence of the Chinese characters
+   * in what was expected and what the recogniser heard. Returns {score 0..1, marks:[{c, ok}]}.
+   * Reading only part of the sentence scores low, so it can no longer pass as "perfect".
+   */
+  speechScore(expected, spoken) {
+    const han = (s) => [...String(s || '')].filter((c) => /[\u4e00-\u9fff]/.test(c));
+    const a = han(expected);
+    const b = han(spoken);
+    if (!a.length) return { score: 0, marks: [] };
+    const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    const ok = new Array(a.length).fill(false);
+    let i = a.length;
+    let j = b.length;
+    while (i > 0 && j > 0) {
+      if (a[i - 1] === b[j - 1]) { ok[i - 1] = true; i--; j--; } else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+    }
+    const lcs = dp[a.length][b.length];
+    // extra characters the learner added also lower the score a little
+    const score = lcs / Math.max(a.length, b.length || 1);
+    return { score, marks: a.map((c, k) => ({ c, ok: ok[k] })) };
+  },
+
+  /** Best score over the recogniser's alternatives. */
+  bestSpeechMatch(expected, alternatives) {
+    let best = { score: 0, marks: [], spoken: '' };
+    (alternatives || []).forEach((spoken) => {
+      const r = this.speechScore(expected, spoken);
+      if (r.score > best.score || !best.spoken) best = { ...r, spoken };
+    });
+    return best;
+  },
+
+  /**
+   * Listen once in Mandarin and hand back every alternative transcript.
+   * handlers: { onResult(alternatives[]), onError(code), onEnd() }. Returns false if unsupported.
+   */
+  listenOnce(handlers = {}) {
+    const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SR) return false;
+    if (this._recognition) { try { this._recognition.abort(); } catch (e) { /* ignore */ } }
+    const rec = new SR();
+    rec.lang = 'zh-CN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 5;
+    let gotResult = false;
+    rec.onresult = (event) => {
+      gotResult = true;
+      const res = event.results[0] || [];
+      const alts = [];
+      for (let k = 0; k < res.length; k++) if (res[k] && res[k].transcript) alts.push(res[k].transcript.trim());
+      if (handlers.onResult) handlers.onResult(alts);
+    };
+    rec.onerror = (e) => { if (handlers.onError) handlers.onError(e.error || 'error'); };
+    rec.onend = () => {
+      this.isListening = false;
+      this._recognition = null;
+      if (!gotResult && handlers.onError) handlers.onError('no-speech');
+      if (handlers.onEnd) handlers.onEnd();
+    };
+    this._recognition = rec;
+    this.isListening = true;
+    try { rec.start(); } catch (err) { this.isListening = false; if (handlers.onError) handlers.onError('start-failed'); return false; }
+    return true;
+  },
+
+  stopListening() {
+    if (this._recognition) { try { this._recognition.stop(); } catch (e) { /* ignore */ } }
+  },
+
   recognizeSpeech(expectedText, onResult) {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -300,7 +380,7 @@ const AudioEngine = {
       this._recognition = new SpeechRecognition();
       this._recognition.lang = 'zh-CN';
       this._recognition.interimResults = false;
-      this._recognition.maxAlternatives = 3;
+      this._recognition.maxAlternatives = 5;
 
       this.isListening = true;
       if (typeof App !== 'undefined' && App.toast) {
@@ -309,15 +389,14 @@ const AudioEngine = {
 
       this._recognition.onresult = (event) => {
         this.isListening = false;
-        const results = event.results[0];
-        const spoken = results && results[0] ? results[0].transcript.trim() : '';
-        const cleanExp = (expectedText || '').replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '').toLowerCase();
-        const cleanSpoken = spoken.replace(/[^\u4e00-\u9fa5a-zA-Z]/g, '').toLowerCase();
+        const results = event.results[0] || [];
+        const alts = [];
+        for (let k = 0; k < results.length; k++) if (results[k] && results[k].transcript) alts.push(results[k].transcript.trim());
+        const best = this.bestSpeechMatch(expectedText, alts);
+        const spoken = best.spoken || alts[0] || '';
 
-        const isExact = cleanSpoken === cleanExp;
-        const isClose = cleanSpoken.includes(cleanExp) || cleanExp.includes(cleanSpoken);
-
-        if (isExact || (isClose && cleanSpoken.length > 0)) {
+        // At least 80% of the characters must match (reading only part of the text no longer passes)
+        if (best.score >= 0.8) {
           this.playCorrectSound();
           if (typeof App !== 'undefined') {
             App.toast(`🎉 Xuất sắc! Phát âm rất chuẩn: "${spoken}"`, 'success', 3500);
@@ -326,13 +405,13 @@ const AudioEngine = {
               StorageManager.recordDailyAction('speech', 1);
             }
           }
-          if (onResult) onResult({ success: true, spoken, expected: expectedText });
+          if (onResult) onResult({ success: true, spoken, expected: expectedText, score: best.score });
         } else {
           this.playWrongSound();
           if (typeof App !== 'undefined') {
             App.toast(`Âm bạn vừa đọc: "${spoken}". Chưa khớp với "${expectedText}", hãy thử lại!`, 'warning', 4000);
           }
-          if (onResult) onResult({ success: false, spoken, expected: expectedText });
+          if (onResult) onResult({ success: false, spoken, expected: expectedText, score: best.score });
         }
       };
 

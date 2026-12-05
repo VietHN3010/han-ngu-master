@@ -3133,6 +3133,87 @@ button.lesson-card .lesson-card-vi { font-size: 0.8rem; color: var(--ink-soft); 
 .cs-gram { background: var(--bg-subtle); border-radius: 10px; padding: 0.5rem 0.7rem; display: grid; gap: 0.15rem; }
 .cs-gram .hanzi { font-size: 1.05rem; font-weight: 600; }
 .cs-gram small { font-size: 0.78rem; color: var(--ink-soft); }
+
+/* v18: Ghép từ fits 4 columns on 360px phones and follows the light/dark tokens */
+.match-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.match-card { min-width: 0; overflow: hidden; color: var(--ink); font: inherit; font-weight: 700; padding: 0.3rem; }
+.match-card .mc-han { line-height: 1.1; overflow-wrap: anywhere; }
+.match-card .mc-l { font-size: clamp(1.3rem, 6.5vw, 1.75rem); }
+.match-card .mc-m { font-size: clamp(1.05rem, 5vw, 1.4rem); }
+.match-card .mc-s { font-size: clamp(0.9rem, 4vw, 1.15rem); }
+.match-card .mc-text { font-size: clamp(0.72rem, 3.3vw, 0.9rem); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.match-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.match-card.matched { border-color: var(--jade); background: var(--jade-soft); color: var(--jade); }
+
+/* ==========================================================================
+   v18 THI THỬ HSK (src/mocktest.js) + LUYỆN NÓI (src/speak.js)
+   ========================================================================== */
+.mt-levels { display: grid; gap: 0.75rem; }
+.mt-level { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; display: grid; gap: 0.75rem; }
+.mt-level-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.mt-level-badge { font-weight: 800; color: var(--primary); background: var(--bg-subtle); border: 1px solid var(--primary-border); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; }
+.mt-level-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; text-align: center; }
+.mt-level-stats b { display: block; font-size: 1.15rem; color: var(--ink); }
+.mt-level-stats span { font-size: 0.72rem; color: var(--ink-soft); }
+.mt-history { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.mt-history li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+.mt-history li:last-child { border-bottom: 0; }
+.mt-pass { color: var(--jade); }
+.mt-fail { color: #c62828; }
+.mt-top { display: flex; align-items: center; gap: 0.75rem; }
+.mt-top-mid { flex: 1; min-width: 0; display: grid; gap: 0.3rem; }
+.mt-section { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1rem; color: var(--ink); background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 10px; padding: 0.25rem 0.55rem; }
+.mt-clock-low { color: #c62828; border-color: #c62828; background: var(--red-soft); }
+.mt-card { gap: 0.6rem; }
+.mt-prompt { margin: 0; font-weight: 700; color: var(--ink); }
+.mt-show-han { font-size: clamp(1.6rem, 7vw, 2.2rem); margin: 0; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
+.mt-opt { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.mt-opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.mt-letter { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; border: 1.5px solid var(--line); color: var(--ink-soft); }
+.rv-opt.mt-chosen { border-color: var(--primary); background: var(--bg-subtle); }
+.mt-chosen .mt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+.mt-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.mt-sheet { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.6rem 0.9rem; }
+.mt-sheet summary { cursor: pointer; font-weight: 700; color: var(--ink); font-size: 0.9rem; padding: 0.2rem 0; }
+.mt-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin: 0.7rem 0; }
+.mt-cell { aspect-ratio: 1; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-soft); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.mt-cell.done { background: var(--jade-soft); border-color: var(--jade); color: var(--ink); }
+.mt-cell.cur { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-border); }
+.mt-verdict { font-weight: 700; margin: 0; }
+.mt-bars { display: grid; gap: 0.55rem; width: 100%; text-align: left; }
+.mt-bar { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 0.6rem; align-items: center; font-size: 0.85rem; color: var(--ink); }
+.mt-bar .meter i.mt-bar-low { background: var(--amber); }
+.mt-review { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.mt-rv { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 0.9rem; display: grid; gap: 0.35rem; color: var(--ink); }
+.mt-rv p { margin: 0; overflow-wrap: anywhere; }
+.mt-rv small { color: var(--ink-soft); }
+.mt-rv-n { font-size: 0.75rem; font-weight: 700; color: var(--ink-soft); }
+.mt-rv-show { font-size: 0.95rem; }
+.mt-rv-show.hanzi { font-size: 1.3rem; }
+.mt-rv-bad { color: #c62828; text-decoration: line-through; }
+.mt-rv-ok { color: var(--jade); font-weight: 700; }
+.mt-perfect { text-align: center; }
+
+.speak-support { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.75rem 0.9rem; border-radius: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--ink); background: var(--bg-subtle); border: 1px solid var(--line); }
+.speak-support .ico { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.speak-support.ok { background: var(--jade-soft); border-color: var(--jade); }
+.speak-support.warn { background: var(--amber-soft); border-color: var(--amber); }
+.sp-card { text-align: center; gap: 0.4rem; }
+.sp-target { font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.sp-target.sp-big { font-size: clamp(2.6rem, 14vw, 3.6rem); }
+.sp-target .sp-ok { color: var(--jade); }
+.sp-target .sp-miss { color: #c62828; text-decoration: underline wavy; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+.sp-py { font-size: 1rem; }
+.sp-vi { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.sp-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.6rem; }
+.sp-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.sp-mic.sp-listening { background: #c62828; border-color: #c62828; animation: sp-pulse 1.2s ease-in-out infinite; }
+@keyframes sp-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, .45); } 50% { box-shadow: 0 0 0 10px rgba(198, 40, 40, 0); } }
+@media (prefers-reduced-motion: reduce) { .sp-mic.sp-listening { animation: none; } }
+.sp-compare, .sp-rate { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.sp-compare .btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.mt-opt .mt-letter { font-family: var(--font-sans); }
   </style>
   
   <!-- Supabase Client CDN -->
@@ -3484,6 +3565,12 @@ button.lesson-card .lesson-card-vi { font-size: 0.8rem; color: var(--ink-soft); 
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
 
+        <button class="cs-entry" onclick="MockTest.open()">
+          <span class="pt-icon pt-blue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
+          <span class="cs-entry-text"><b>Thi thử HSK</b><span>Đề 30 câu có giờ: nghe, đọc hiểu, ngữ pháp. Biết điểm ước tính và phần còn yếu.</span></span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
         <h3 class="section-label">Luyện theo dạng bài</h3>
         <div class="practice-grid">
           <button class="practice-tile" onclick="App.navigateTo('flashcard')"><span class="pt-icon pt-red"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></span><b>Flashcard</b><span>Lật thẻ theo bài hoặc theo cấp</span></button>
@@ -3493,6 +3580,7 @@ button.lesson-card .lesson-card-vi { font-size: 0.8rem; color: var(--ink-soft); 
           <button class="practice-tile" onclick="App.navigateTo('writer')"><span class="pt-icon pt-amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><b>Luyện viết</b><span>Viết theo thứ tự nét</span></button>
           <button class="practice-tile" onclick="App.navigateTo('grammar')"><span class="pt-icon pt-navy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 15 2.5 2.5L22 13"/></svg></span><b>Ngữ pháp</b><span>Sắp xếp câu, dịch 2 chiều</span></button>
           <button class="practice-tile" onclick="App.navigateTo('match')"><span class="pt-icon pt-plum"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3a2 2 0 1 0 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H4v-3a2 2 0 1 0 0-4z"/></svg></span><b>Ghép từ</b><span>Nối chữ Hán với nghĩa</span></button>
+          <button class="practice-tile" onclick="Speak.open()"><span class="pt-icon pt-red"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Luyện nói</b><span>Đọc to, máy chấm chữ nào rõ</span></button>
         </div>
       </div>
 
@@ -3598,6 +3686,46 @@ button.lesson-card .lesson-card-vi { font-size: 0.8rem; color: var(--ink-soft); 
         <div id="consolidate-body" class="consolidate-body"></div>
       </div>
       <div id="consolidate-session" class="consolidate-session" hidden></div>
+    </section>
+
+    <!-- VIEW: MOCK TEST (Thi thử HSK) -->
+    <section id="view-mocktest" class="view-section">
+      <div id="mocktest-hub" class="consolidate">
+        <button class="back-link" onclick="App.navigateTo('review')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Ôn tập</span></button>
+        <div class="page-head">
+          <div>
+            <h2>Thi thử HSK</h2>
+            <p>Làm một đề 30 câu có giờ như phòng thi để biết mình đang ở đâu và phần nào cần ôn thêm.</p>
+          </div>
+        </div>
+        <div id="mocktest-body" class="consolidate-body"></div>
+      </div>
+      <div id="mocktest-session" class="consolidate-session" hidden></div>
+    </section>
+
+    <!-- VIEW: SPEAK (Luyện nói) -->
+    <section id="view-speak" class="view-section">
+      <div id="speak-hub" class="consolidate">
+        <button class="back-link" onclick="App.navigateTo('review')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Ôn tập</span></button>
+        <div class="page-head">
+          <div>
+            <h2>Luyện nói</h2>
+            <p>Nghe mẫu, đọc to theo, rồi xem chữ nào máy nghe rõ, chữ nào chưa. Đọc chuẩn thanh điệu thì máy mới nhận đúng chữ.</p>
+          </div>
+        </div>
+        <div class="consolidate-body">
+          <p id="speak-support" class="speak-support"></p>
+          <div class="practice-grid">
+            <button class="practice-tile" onclick="Speak.start('words')"><span class="pt-icon pt-jade"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></span><b>Đọc từ</b><span>8 từ trong phạm vi ôn, ưu tiên từ đã học</span></button>
+            <button class="practice-tile" onclick="Speak.start('lines')"><span class="pt-icon pt-amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><b>Đọc câu</b><span>8 câu ngắn trong bài khóa</span></button>
+          </div>
+          <article class="today-card">
+            <h3>Mẹo luyện nói</h3>
+            <p class="muted-sm">Nghe mẫu 1–2 lần, đọc to và rõ như đang nói chuyện. Chữ màu đỏ là chữ máy chưa nghe ra, thường do sai thanh điệu hoặc nuốt âm: nghe lại đúng chữ đó rồi đọc lại. Điểm này đo độ rõ, không thay được giáo viên chấm phát âm.</p>
+          </article>
+        </div>
+      </div>
+      <div id="speak-session" class="consolidate-session" hidden></div>
     </section>
 
     <!-- VIEW: KNOWLEDGE GUIDE -->
@@ -4174,8 +4302,8 @@ button.lesson-card .lesson-card-vi { font-size: 0.8rem; color: var(--ink-soft); 
     </div>
   </div>
 
-  <!-- Application Bundle (Cache busted v13-f102dbb9) -->
-  <script defer src="data.bundle.js?v=v13-f102dbb9"></script>
-  <script defer src="app.bundle.js?v=v13-f102dbb9"></script>
+  <!-- Application Bundle (Cache busted v13-27b54a6e) -->
+  <script defer src="data.bundle.js?v=v13-27b54a6e"></script>
+  <script defer src="app.bundle.js?v=v13-27b54a6e"></script>
 </body>
 </html>

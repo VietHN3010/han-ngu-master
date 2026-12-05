@@ -134,11 +134,11 @@ function run() {
   const FlashcardController = sandbox.window.FlashcardController;
   const App = sandbox.window.App;
 
-  // 1. Lessons & 744 Vocabulary completeness
+  // 1. Lessons & 732 Vocabulary completeness
   // HSK 1–2 core stays fixed; later levels are appended by src/data-hsk3.js
   const core = data.lessons.filter((l) => l.hsk <= 2);
   assert.strictEqual(core.length, 30, 'Expected 30 HSK 1-2 lessons');
-  assert.strictEqual(core.reduce((a, l) => a + l.words.length, 0), 744, 'Expected 744 HSK 1-2 words');
+  assert.strictEqual(core.reduce((a, l) => a + l.words.length, 0), 732, 'Expected 732 HSK 1-2 words (744 minus 12 duplicate entries removed in v18)');
   const ids = data.lessons.map((l) => l.id);
   ids.forEach((id, i) => assert.strictEqual(id, i + 1, `Lesson ids must be consecutive (got ${id} at #${i + 1})`));
   assert.strictEqual(data.total_words, data.all_words.length, 'total_words must equal all_words.length');
@@ -376,6 +376,78 @@ function run() {
   SM.getCurrentUser = realGetUser;
   SM.saveCurrentUser = realSave;
   App.toast = realToast;
+
+  // v18 data hygiene: no word entered twice in one lesson, no decoy tile equal to an answer tile
+  data.lessons.forEach((l) => {
+    const seen = new Set();
+    l.words.forEach((w) => {
+      const key = `${w.hanzi}|${w.pinyin}|${w.meaning}`;
+      assert(!seen.has(key), `Duplicate word in lesson ${l.id}: ${w.hanzi}`);
+      seen.add(key);
+    });
+  });
+  grammar.forEach((g) => (g.distractors || []).forEach((d) => assert(!(g.tokens || []).includes(d), `${g.id}: decoy "${d}" is also an answer tile`)));
+
+  // Dictionary search ignores tones, spaces and Vietnamese diacritics
+  const DC = sandbox.window.DictionaryController;
+  const realUser2 = SM.getCurrentUser;
+  SM.getCurrentUser = () => ({ customWords: [], bookmarks: [] });
+  DC.allWords = data.all_words;
+  DC.activeTab = 'all';
+  DC.render = () => {};
+  const found = (q) => { DC.search(q); return DC.currentResults.map((w) => w.hanzi); };
+  ['nihao', 'ni hao', 'nǐ hǎo', 'NI HAO'].forEach((q) => assert.strictEqual(found(q)[0], '你好', `Search "${q}" must find 你好 first`));
+  assert(found('xie xie').includes('谢谢'), 'Search "xie xie" must find 谢谢');
+  assert(found('xin chao').includes('你好'), 'Vietnamese without diacritics must match');
+  assert(found('lv').some((h) => h.includes('绿')), '"lv" must match lǜ');
+  assert.strictEqual(found('你好')[0], '你好', 'Exact hanzi first');
+  SM.getCurrentUser = realUser2;
+
+  // Daily goal bonus is paid once, even though addXP re-reads the stored user
+  {
+    let stored = JSON.stringify({ xp: 0, dailyGoals: {} });
+    const [g0, s0, t0, a0] = [SM.getCurrentUser, SM.saveCurrentUser, sandbox.window.App.toast, sandbox.window.App.updateDashboardStats];
+    SM.getCurrentUser = () => JSON.parse(stored);
+    SM.saveCurrentUser = (u) => { stored = JSON.stringify(u); };
+    sandbox.window.App.toast = () => {};
+    sandbox.window.App.updateDashboardStats = () => {};
+    for (let i = 0; i < 15; i++) SM.recordDailyAction('vocab', 1);
+    const u = JSON.parse(stored);
+    assert.strictEqual(u.xp, 25, `Daily vocab goal must pay +25 XP once, got ${u.xp}`);
+    assert.strictEqual(Object.values(u.dailyGoals)[0].vocab, 15, 'Every action must be counted');
+    [SM.getCurrentUser, SM.saveCurrentUser, sandbox.window.App.toast, sandbox.window.App.updateDashboardStats] = [g0, s0, t0, a0];
+  }
+
+  // Mock test: 30 questions per level, each with exactly one correct and distinct options
+  const MT = sandbox.window.MockTest;
+  assert(MT, 'MockTest must be exported');
+  [1, 2, 3].forEach((lv) => {
+    for (let run = 0; run < 5; run++) {
+      const qs = MT.build(lv);
+      assert.strictEqual(qs.length, 30, `HSK ${lv} mock test must have 30 questions`);
+      const secs = {};
+      qs.forEach((q) => {
+        secs[q.section] = (secs[q.section] || 0) + 1;
+        assert(q.options.length >= 3, `HSK ${lv} ${q.kind}: at least 3 options`);
+        assert.strictEqual(q.options.filter((o) => o.ok).length, 1, `HSK ${lv} ${q.kind}: exactly one correct option`);
+        const labels = q.options.map((o) => String(o.label).trim());
+        assert.strictEqual(new Set(labels).size, labels.length, `HSK ${lv} ${q.kind}: duplicate option "${labels.join(' | ')}"`);
+        assert(labels.every(Boolean), `HSK ${lv} ${q.kind}: empty option`);
+        if (q.kind === 'read_blank') assert(!q.show.includes(q.options.find((o) => o.ok).label), 'Blank answer must be removed from the sentence');
+      });
+      assert.strictEqual(secs.listen, 10, `HSK ${lv}: 10 listening questions`);
+      const all = qs.map((q) => ({ ...q, choice: q.options.findIndex((o) => o.ok) }));
+      assert.strictEqual(MT.score(all, lv).scaled, MT.CONFIG[lv].max, 'All correct = full marks');
+      assert.strictEqual(MT.score(qs, lv).scaled, 0, 'Nothing answered = 0');
+    }
+  });
+
+  // Speaking: score by characters recognised, not by substring
+  const AE = sandbox.window.AudioEngine;
+  assert(AE.speechScore('我很好你呢', '我').score < 0.5, 'Reading one character of a sentence must not pass');
+  assert.strictEqual(AE.speechScore('你好', '你好').score, 1, 'Exact reading = 100%');
+  assert.strictEqual(AE.speechScore('你好！', '你好').score, 1, 'Punctuation is ignored');
+  assert.strictEqual(AE.bestSpeechMatch('谢谢', ['写写', '谢谢']).score, 1, 'Best of several alternatives is used');
 
   // Pinyin must not split a syllable ("z ài", "N éng")
   const splitPy = data.all_words.filter((w) => /(^|\s)[bpmfdtnlgkhjqxzcsryw]\s+[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(w.pinyin));

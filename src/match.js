@@ -118,13 +118,19 @@ const MatchGame = {
     if (!grid) return;
     grid.innerHTML = '';
 
+    const esc = (s) => (typeof UI !== 'undefined' ? UI.esc(s) : String(s));
     this.cards.forEach(c => {
-      const cardEl = document.createElement('div');
+      const cardEl = document.createElement('button');
+      cardEl.type = 'button';
       cardEl.className = 'match-card';
       if (c.type === 'hanzi') {
-        cardEl.innerHTML = `<span class="hanzi" style="font-size:1.75rem;">${c.text}</span>`;
+        // Shrink long words so four columns still fit on a 360px phone
+        const len = [...String(c.text)].length;
+        const size = len <= 2 ? 'mc-l' : len === 3 ? 'mc-m' : 'mc-s';
+        cardEl.innerHTML = `<span class="hanzi mc-han ${size}">${esc(c.text)}</span>`;
+        cardEl.setAttribute('aria-label', `Chữ Hán ${c.text}`);
       } else {
-        cardEl.innerHTML = `<span style="font-size:0.9rem; line-height:1.2;">${c.text}</span>`;
+        cardEl.innerHTML = `<span class="mc-text">${esc(c.text)}</span>`;
       }
       cardEl.onclick = () => this.handleCardClick(c, cardEl);
       grid.appendChild(cardEl);

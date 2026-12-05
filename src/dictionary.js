@@ -21,6 +21,46 @@ const DictionaryController = {
     this.search(query);
   },
 
+  /**
+   * Accent-insensitive key: "Nǐ hǎo" -> "ni hao", "xin chào" -> "xin chao", "lǜ" / "nü" -> "lv" / "nv".
+   * Learners on phones usually type pinyin without tones and Vietnamese without diacritics.
+   */
+  fold(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[ǖǘǚǜü]/g, 'v')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[0-9]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
+
+  /** Folded search keys for a word, cached on first use. */
+  keys(w) {
+    if (!this._keys) this._keys = new WeakMap();
+    let k = this._keys.get(w);
+    if (!k) {
+      const py = this.fold(w.pinyin);
+      k = { py, pyTight: py.replace(/[\s'’\-]/g, ''), meaning: this.fold(w.meaning), hanviet: this.fold(w.hanviet) };
+      this._keys.set(w, k);
+    }
+    return k;
+  },
+
+  /** 0 = exact match, 1 = starts with the query, 2 = contains it, -1 = no match. */
+  matchRank(w, raw, fq, fqTight) {
+    if (w.hanzi && raw && w.hanzi.includes(raw)) return w.hanzi === raw ? 0 : w.hanzi.startsWith(raw) ? 1 : 2;
+    if (!fq) return -1;
+    const k = this.keys(w);
+    if (fqTight && k.pyTight.includes(fqTight)) return k.pyTight === fqTight ? 0 : k.pyTight.startsWith(fqTight) ? 1 : 2;
+    for (const field of [k.hanviet, k.meaning]) {
+      if (!field.includes(fq)) continue;
+      const parts = field.split(/\s*[,;/]\s*/);
+      return parts.includes(fq) ? 0 : field.startsWith(fq) ? 1 : 2;
+    }
+    return -1;
+  },
+
   search(query) {
     const q = (query || '').trim().toLowerCase();
     const user = StorageManager.getCurrentUser() || {};
@@ -35,13 +75,13 @@ const DictionaryController = {
     }
 
     if (q) {
-      filtered = filtered.filter(w => {
-        const hanziMatch = w.hanzi && w.hanzi.includes(q);
-        const pinyinMatch = w.pinyin && w.pinyin.toLowerCase().includes(q);
-        const meaningMatch = w.meaning && w.meaning.toLowerCase().includes(q);
-        const hanvietMatch = w.hanviet && w.hanviet.toLowerCase().includes(q);
-        return hanziMatch || pinyinMatch || meaningMatch || hanvietMatch;
-      });
+      const fq = this.fold(q);
+      const fqTight = /[一-鿿]/.test(q) ? '' : fq.replace(/[\s'’\-]/g, '');
+      filtered = filtered
+        .map((w, i) => ({ w, i, r: this.matchRank(w, q, fq, fqTight) }))
+        .filter((x) => x.r >= 0)
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .map((x) => x.w);
     }
 
     this.currentResults = filtered;
